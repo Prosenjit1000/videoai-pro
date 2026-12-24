@@ -66,7 +66,50 @@ function App(){
     {name:t.business,price:'৳1,499',desc:lang==='bn'?'টিম ও ব্যবসার জন্য':'For teams and businesses',items:lang==='bn'?['মাসে ১৫০টি ভিডিও ক্রেডিট','টিম ওয়ার্কস্পেস','অগ্রাধিকার সাপোর্ট']:['150 video credits/month','Team workspace','Priority support']}
   ];
   const nav=[['create',WandSparkles,t.create],['dashboard',LayoutDashboard,t.dashboard],['voice',Mic2,t.voice],['plans',Crown,t.plans],['admin',Settings,t.admin]];
-  const submit=()=>setNotice(t.queued);
+  const submit = async () => {
+  if (!script.trim()) {
+    setNotice(lang === 'bn' ? 'আগে ভিডিওর বর্ণনা লিখুন।' : 'Please enter a video prompt.');
+    return;
+  }
+
+  setNotice(lang === 'bn' ? 'ভিডিও তৈরির অনুরোধ পাঠানো হচ্ছে...' : 'Sending video request...');
+
+  try {
+    const response = await fetch(
+      'https://videoai-pro-backend.ptalukder1000.workers.dev/api/text-to-video',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          prompt: script,
+          aspect_ratio: format,
+          end_seconds: 5
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Video request failed');
+    }
+
+    setNotice(
+      lang === 'bn'
+        ? 'ভিডিও তৈরির অনুরোধ সফলভাবে পাঠানো হয়েছে!'
+        : 'Video request submitted successfully!'
+    );
+
+    console.log('VideoAI Pro response:', data);
+
+  } catch (error) {
+    setNotice(
+      (lang === 'bn' ? 'সমস্যা হয়েছে: ' : 'Error: ') + error.message
+    );
+  }
+};
   const label=(en,bn)=>lang==='bn'?bn:en;
   return <div className="app-shell">
     <aside className={`sidebar ${mobileMenu?'open':''}`}>
