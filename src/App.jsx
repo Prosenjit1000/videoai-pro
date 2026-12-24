@@ -56,6 +56,8 @@ function App(){
   const [subtitle,setSubtitle]=useState(true);
   const [music,setMusic]=useState(true);
   const [notice,setNotice]=useState('');
+  const [videoUrl,setVideoUrl]=useState('');
+  const [videoStatus,setVideoStatus]=useState('');
   const [mobileMenu,setMobileMenu]=useState(false);
   const t=copy[lang];
   const voiceOptions=voices[lang][voiceGroup];
