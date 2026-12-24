@@ -74,16 +74,16 @@ function App(){
     return;
   }
 
-  setNotice(lang === 'bn' ? 'ভিডিও তৈরির অনুরোধ পাঠানো হচ্ছে...' : 'Sending video request...');
+  setVideoUrl('');
+  setVideoStatus('processing');
+  setNotice(lang === 'bn' ? 'ভিডিও তৈরি হচ্ছে, অপেক্ষা করুন...' : 'Creating video, please wait...');
 
   try {
     const response = await fetch(
       'https://videoai-pro-backend.ptalukder1000.workers.dev/api/text-to-video',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: script,
           aspect_ratio: format,
@@ -98,18 +98,16 @@ function App(){
       throw new Error(data.error || 'Video request failed');
     }
 
-    setNotice(
-      lang === 'bn'
-        ? 'ভিডিও তৈরির অনুরোধ সফলভাবে পাঠানো হয়েছে!'
-        : 'Video request submitted successfully!'
-    );
-
     console.log('VideoAI Pro response:', data);
 
+    setVideoStatus('submitted');
+    setNotice(lang === 'bn'
+      ? 'অনুরোধ পাঠানো হয়েছে।'
+      : 'Video request submitted.');
+
   } catch (error) {
-    setNotice(
-      (lang === 'bn' ? 'সমস্যা হয়েছে: ' : 'Error: ') + error.message
-    );
+    setVideoStatus('error');
+    setNotice((lang === 'bn' ? 'সমস্যা হয়েছে: ' : 'Error: ') + error.message);
   }
 };
   const label=(en,bn)=>lang==='bn'?bn:en;
